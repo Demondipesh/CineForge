@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+.env*
+!.env.example
+*.tsbuildinfo
+*.db
+*.db-journal
+next-env.d.ts
+
+# Local playback test media; keep user-provided video out of the public repository.
+/public/test-media/

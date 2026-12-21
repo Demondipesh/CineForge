@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Provider {
+  id             String        @id @default(cuid())
+  name           String        @unique
+  allowedDomains String
+  supportedTypes String
+  videoSources   VideoSource[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model VideoSource {
+  id                     String          @id @default(cuid())
+  movieId                Int
+  providerId             String
+  contentLicenseId       String?
+  playbackUrl            String
+  sourceType             String
+  language               String
+  subtitlesAvailable     Boolean         @default(false)
+  subtitleUrl            String?
+  subtitleLanguage       String?
+  authorizationStatus    String
+  authorizationReference String
+  availabilityStatus     String          @default("available")
+  isActive               Boolean         @default(true)
+  expiresAt              DateTime?
+  provider               Provider        @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  contentLicense         ContentLicense? @relation(fields: [contentLicenseId], references: [id], onDelete: SetNull)
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  @@index([movieId, authorizationStatus, availabilityStatus, isActive, expiresAt])
+  @@index([providerId])
+  @@index([contentLicenseId])
+}
+
+model ContentLicense {
+  id                  String        @id @default(cuid())
+  reference           String        @unique
+  authorizationStatus String        @default("pending")
+  expiresAt           DateTime?
+  videoSources        VideoSource[]
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+}
